@@ -29,7 +29,7 @@ class Order:
     def is_late(self) -> bool:
         return self.delivery_days > LATE_AFTER_DAYS
 
-
+    @property
     def is_fast(self)->bool:
         return self.delivery_days <=1 
 

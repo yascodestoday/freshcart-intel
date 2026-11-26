@@ -18,3 +18,9 @@ def test_bad_order_rows_are_counted():
     good, bad = clean_orders(rows, {"C1"})
     assert len(good) == 1
     assert bad["bad_amount"] == 1 and bad["unknown_customer"] == 1 and bad["bad_date"] == 1
+
+def test_bad_email_and_missing_city():
+    good, bad = clean_customers([row(email="ana.example.com", city="")])
+    assert good[0].email == ""
+    assert good[0].city == "Unknown"
+    

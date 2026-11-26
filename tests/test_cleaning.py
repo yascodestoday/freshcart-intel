@@ -1,6 +1,6 @@
 from datetime import date
 
-from shopintel.cleaning import clean_name, parse_amount, parse_date, valid_email
+from shopintel.cleaning import clean_city, clean_name, parse_amount, parse_date, valid_email
 
 
 def test_clean_name():
@@ -23,3 +23,8 @@ def test_parse_date_formats():
 def test_valid_email():
     assert valid_email("a@b.com")
     assert not valid_email("ab.com")
+
+def test_clean_city():
+    assert clean_city("lion") == "Lion"
+    assert clean_city("") == "Unknown"
+    

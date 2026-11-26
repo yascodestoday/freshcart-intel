@@ -1,38 +1,43 @@
-"""Helpers for cleaning messy customer and order fields."""
-from __future__ import annotations
-
+"""Small, pure functions that clean one value at a time."""
 import re
-from datetime import date, datetime
+from datetime import datetime
 
-_DATE_FORMATS = ("%Y-%m-%d", "%d/%m/%Y", "%d %b %Y")
-_EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
-
-
-def clean_name(name: str) -> str:
-    """Trim, collapse inner whitespace and title-case a name."""
-    return " ".join(name.split()).title()
+EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[a-z]{2,}$")
+DATE_FORMATS = ("%Y-%m-%d", "%d/%m/%Y", "%d %b %Y")
 
 
-def parse_amount(value: str) -> float | None:
-    """Parse amounts like '12,50', '9.90 €' or '12.50'. Return None if invalid."""
-    text = str(value).replace("€", "").replace(",", ".").strip()
+def clean_name(text):
+    """'  SARA   martin ' -> 'Sara Martin'"""
+    return " ".join(text.split()).title()
+
+
+def parse_amount(text):
+    """'12,50' -> 12.5, '9.90 €' -> 9.9, 'abc' -> None"""
+    text = text.replace("€", "").replace(" ", "").strip()
+    if not text:
+        return None
     try:
-        return float(text)
+        return float(text.replace(",", "."))
     except ValueError:
         return None
 
 
-def parse_date(value: str) -> date | None:
-    """Parse ISO, dd/mm/yyyy or '5 Mar 2024' dates. Return None if invalid."""
-    text = str(value).strip()
-    for fmt in _DATE_FORMATS:
+def parse_date(text):
+    """Return a date, or None if the text is not a real date."""
+    for fmt in DATE_FORMATS:
         try:
-            return datetime.strptime(text, fmt).date()
+            return datetime.strptime(text.strip(), fmt).date()
         except ValueError:
             continue
     return None
 
 
-def valid_email(email: str) -> bool:
-    """Basic shape check: something@domain.tld."""
-    return bool(_EMAIL_RE.match(str(email).strip()))
+def valid_email(text):
+    return bool(EMAIL.match(text.strip().lower()))
+
+
+def clean_city(text):
+    return text[0].upper()+text[1:].lower()
+    if text == "":
+        return "Unknown"
+    
